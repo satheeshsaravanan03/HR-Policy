@@ -254,7 +254,9 @@ def _semantic_search(
                 ]
             )
         else:
-            kwargs["filter"] = filters[0] if len(filters) == 1 else {"$and": [{k: v} for k, v in filters]}
+            # Chroma expects a metadata filter object even when only one
+            # field is constrained; a (key, value) tuple is invalid.
+            kwargs["filter"] = {filters[0][0]: filters[0][1]} if len(filters) == 1 else {"$and": [{k: v} for k, v in filters]}
     pairs = store.similarity_search_with_relevance_scores(query, **kwargs)
 
     return [
